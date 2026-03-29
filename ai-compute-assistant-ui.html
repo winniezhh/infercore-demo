@@ -1,0 +1,1769 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>InferCore · 智能算力 AI 助手</title>
+  <style>
+    /* ============================================================
+       设计令牌系统
+    ============================================================ */
+    :root {
+      --brand-primary:       #6366f1;
+      --brand-primary-glow:  rgba(99,102,241,0.35);
+      --brand-secondary:     #06b6d4;
+      --brand-accent:        #a78bfa;
+      --brand-success:       #10b981;
+      --brand-warning:       #f59e0b;
+      --brand-error:         #ef4444;
+
+      /* 暗色主题 */
+      --bg-base:     #09090b;
+      --bg-surface:  #111113;
+      --bg-elevated: #18181b;
+      --bg-overlay:  #27272a;
+      --bg-subtle:   #3f3f46;
+
+      --border-default: rgba(255,255,255,0.08);
+      --border-active:  rgba(99,102,241,0.6);
+
+      --text-primary:   #f4f4f5;
+      --text-secondary: #a1a1aa;
+      --text-muted:     #71717a;
+      --text-inverse:   #09090b;
+
+      --font-sans: 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', -apple-system, system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+
+      --radius-sm:  6px;
+      --radius-md:  10px;
+      --radius-lg:  16px;
+      --radius-xl:  24px;
+      --radius-full: 9999px;
+
+      --shadow-sm:   0 1px 3px rgba(0,0,0,0.4);
+      --shadow-md:   0 4px 16px rgba(0,0,0,0.5);
+      --shadow-glow: 0 0 32px var(--brand-primary-glow);
+
+      --transition: 200ms cubic-bezier(0.4,0,0.2,1);
+    }
+
+    /* ============================================================
+       Reset & Base
+    ============================================================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 14px; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-base);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ============================================================
+       主布局
+    ============================================================ */
+    .app-shell {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      grid-template-rows: 56px 1fr;
+      height: 100vh;
+      grid-template-areas:
+        "sidebar header"
+        "sidebar main";
+    }
+
+    /* ============================================================
+       顶部导航栏
+    ============================================================ */
+    .top-bar {
+      grid-area: header;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-default);
+      backdrop-filter: blur(12px);
+      z-index: 100;
+    }
+
+    .top-bar__breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+    .top-bar__breadcrumb .current {
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+    .top-bar__breadcrumb .sep { color: var(--text-muted); }
+
+    .top-bar__actions { display: flex; align-items: center; gap: 12px; }
+
+    .btn-icon {
+      width: 32px; height: 32px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-default);
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .btn-icon:hover { border-color: var(--border-active); color: var(--text-primary); background: var(--bg-elevated); }
+
+    .badge-dot {
+      position: relative;
+    }
+    .badge-dot::after {
+      content: '';
+      position: absolute;
+      top: 5px; right: 5px;
+      width: 6px; height: 6px;
+      background: var(--brand-error);
+      border-radius: 50%;
+      border: 1.5px solid var(--bg-surface);
+    }
+
+    .user-avatar {
+      width: 32px; height: 32px;
+      border-radius: var(--radius-full);
+      background: linear-gradient(135deg, var(--brand-primary), var(--brand-accent));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 600; color: white;
+      cursor: pointer;
+    }
+
+    /* ============================================================
+       侧边栏
+    ============================================================ */
+    .sidebar {
+      grid-area: sidebar;
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border-default);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .sidebar__brand {
+      height: 56px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 18px;
+      border-bottom: 1px solid var(--border-default);
+      flex-shrink: 0;
+    }
+
+    .brand-logo {
+      width: 30px; height: 30px;
+      background: linear-gradient(135deg, var(--brand-primary), var(--brand-secondary));
+      border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 16px var(--brand-primary-glow);
+    }
+    .brand-logo svg { width: 16px; height: 16px; fill: white; }
+
+    .brand-name {
+      font-size: 15px;
+      font-weight: 700;
+      background: linear-gradient(90deg, #f4f4f5, #a1a1aa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .brand-tagline {
+      font-size: 10px;
+      color: var(--brand-primary);
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .sidebar__nav {
+      flex: 1;
+      padding: 12px 10px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-section-label {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 8px 8px 4px;
+      margin-top: 8px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all var(--transition);
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      border: 1px solid transparent;
+    }
+    .nav-item svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .nav-item:hover { background: var(--bg-elevated); color: var(--text-primary); }
+    .nav-item.active {
+      background: rgba(99,102,241,0.12);
+      color: var(--brand-accent);
+      border-color: rgba(99,102,241,0.2);
+    }
+    .nav-item .nav-badge {
+      margin-left: auto;
+      background: var(--brand-primary);
+      color: white;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: var(--radius-full);
+    }
+
+    .sidebar__footer {
+      padding: 12px;
+      border-top: 1px solid var(--border-default);
+    }
+
+    .system-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      background: rgba(16,185,129,0.08);
+      border: 1px solid rgba(16,185,129,0.2);
+      border-radius: var(--radius-md);
+    }
+    .status-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--brand-success);
+      box-shadow: 0 0 6px var(--brand-success);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+    .status-text { font-size: 11px; color: var(--brand-success); font-weight: 500; }
+
+    /* ============================================================
+       主内容区（多视图切换）
+    ============================================================ */
+    .main-content {
+      grid-area: main;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .view { display: none; height: 100%; }
+    .view.active { display: flex; }
+
+    /* ============================================================
+       视图 1：AI 咨询对话
+    ============================================================ */
+    #view-chat {
+      flex-direction: column;
+      background: var(--bg-base);
+    }
+
+    .chat-layout {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    /* 对话区 */
+    .chat-area {
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--border-default);
+      overflow: hidden;
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .chat-messages::-webkit-scrollbar { width: 4px; }
+    .chat-messages::-webkit-scrollbar-track { background: transparent; }
+    .chat-messages::-webkit-scrollbar-thumb { background: var(--bg-subtle); border-radius: 4px; }
+
+    /* 欢迎横幅 */
+    .welcome-banner {
+      text-align: center;
+      padding: 32px 24px 16px;
+    }
+    .welcome-icon {
+      width: 64px; height: 64px;
+      background: linear-gradient(135deg, var(--brand-primary), var(--brand-secondary));
+      border-radius: var(--radius-xl);
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 16px;
+      box-shadow: var(--shadow-glow);
+    }
+    .welcome-icon svg { width: 32px; height: 32px; fill: white; }
+    .welcome-title {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      background: linear-gradient(90deg, var(--brand-accent), var(--brand-secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .welcome-subtitle { font-size: 13px; color: var(--text-secondary); line-height: 1.7; max-width: 480px; margin: 0 auto; }
+
+    /* 快捷问题 */
+    .quick-prompts {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding: 0 24px 16px;
+    }
+    .quick-prompt-card {
+      padding: 12px 14px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .quick-prompt-card:hover {
+      border-color: var(--border-active);
+      background: rgba(99,102,241,0.06);
+      transform: translateY(-1px);
+    }
+    .quick-prompt-card .qp-icon { font-size: 18px; margin-bottom: 6px; }
+    .quick-prompt-card .qp-title { font-size: 12px; font-weight: 600; color: var(--text-primary); margin-bottom: 2px; }
+    .quick-prompt-card .qp-desc { font-size: 11px; color: var(--text-muted); }
+
+    /* 消息气泡 */
+    .message { display: flex; gap: 12px; }
+    .message.user { flex-direction: row-reverse; }
+
+    .msg-avatar {
+      width: 32px; height: 32px;
+      border-radius: var(--radius-full);
+      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700;
+    }
+    .msg-avatar.ai {
+      background: linear-gradient(135deg, var(--brand-primary), var(--brand-secondary));
+      color: white;
+    }
+    .msg-avatar.user-av {
+      background: linear-gradient(135deg, #6b7280, #374151);
+      color: white;
+    }
+
+    .msg-content { max-width: 72%; }
+    .msg-bubble {
+      padding: 12px 16px;
+      border-radius: 16px;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+    .message.ai .msg-bubble {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-default);
+      border-radius: 4px 16px 16px 16px;
+      color: var(--text-primary);
+    }
+    .message.user .msg-bubble {
+      background: linear-gradient(135deg, var(--brand-primary), #7c3aed);
+      border-radius: 16px 4px 16px 16px;
+      color: white;
+    }
+    .msg-time { font-size: 10px; color: var(--text-muted); margin-top: 4px; padding: 0 4px; }
+    .message.user .msg-time { text-align: right; }
+
+    /* 思考动画 */
+    .thinking {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 12px 16px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-default);
+      border-radius: 4px 16px 16px 16px;
+      width: fit-content;
+    }
+    .thinking-dot {
+      width: 6px; height: 6px;
+      background: var(--brand-primary);
+      border-radius: 50%;
+      animation: thinking-bounce 1.2s infinite;
+    }
+    .thinking-dot:nth-child(2) { animation-delay: 0.2s; }
+    .thinking-dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes thinking-bounce {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+      40% { transform: translateY(-6px); opacity: 1; }
+    }
+
+    /* 输入栏 */
+    .chat-input-area {
+      padding: 16px 24px;
+      border-top: 1px solid var(--border-default);
+      background: var(--bg-surface);
+    }
+    .chat-input-wrapper {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-lg);
+      padding: 10px 14px;
+      transition: border-color var(--transition);
+    }
+    .chat-input-wrapper:focus-within {
+      border-color: var(--border-active);
+      box-shadow: 0 0 0 3px var(--brand-primary-glow);
+    }
+    .chat-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      resize: none;
+      line-height: 1.6;
+      max-height: 120px;
+    }
+    .chat-input::placeholder { color: var(--text-muted); }
+    .btn-send {
+      width: 34px; height: 34px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--brand-primary), #7c3aed);
+      border: none;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all var(--transition);
+      flex-shrink: 0;
+    }
+    .btn-send:hover { transform: scale(1.05); box-shadow: 0 0 12px var(--brand-primary-glow); }
+    .btn-send svg { width: 16px; height: 16px; fill: white; }
+
+    /* 右侧上下文面板 */
+    .context-panel {
+      padding: 20px;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .panel-section-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 8px;
+    }
+
+    .info-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .requirement-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      background: rgba(99,102,241,0.12);
+      border: 1px solid rgba(99,102,241,0.25);
+      color: var(--brand-accent);
+      border-radius: var(--radius-full);
+      font-size: 11px;
+      font-weight: 500;
+      margin: 3px 3px 0 0;
+      cursor: default;
+    }
+
+    .req-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--border-default);
+      font-size: 12px;
+    }
+    .req-item:last-child { border-bottom: none; }
+    .req-label { color: var(--text-secondary); }
+    .req-value { color: var(--text-primary); font-weight: 600; }
+
+    /* 进度步骤 */
+    .step-list { display: flex; flex-direction: column; gap: 0; }
+    .step-item {
+      display: flex;
+      gap: 10px;
+      padding-bottom: 12px;
+      position: relative;
+    }
+    .step-item::before {
+      content: '';
+      position: absolute;
+      left: 11px;
+      top: 24px;
+      bottom: 0;
+      width: 1px;
+      background: var(--border-default);
+    }
+    .step-item:last-child::before { display: none; }
+    .step-item:last-child { padding-bottom: 0; }
+    .step-dot {
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+      flex-shrink: 0;
+      border: 2px solid var(--border-default);
+      background: var(--bg-base);
+      color: var(--text-muted);
+      transition: all var(--transition);
+    }
+    .step-dot.done {
+      background: var(--brand-success);
+      border-color: var(--brand-success);
+      color: white;
+    }
+    .step-dot.active {
+      background: var(--brand-primary);
+      border-color: var(--brand-primary);
+      color: white;
+      box-shadow: 0 0 8px var(--brand-primary-glow);
+    }
+    .step-text { font-size: 12px; color: var(--text-secondary); padding-top: 3px; }
+    .step-text.active { color: var(--text-primary); }
+
+    /* ============================================================
+       视图 2：方案展示
+    ============================================================ */
+    #view-proposal {
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 28px 32px;
+      gap: 24px;
+      background: var(--bg-base);
+    }
+
+    #view-proposal::-webkit-scrollbar { width: 4px; }
+    #view-proposal::-webkit-scrollbar-thumb { background: var(--bg-subtle); border-radius: 4px; }
+
+    .section-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .section-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .section-subtitle { font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      background: linear-gradient(135deg, var(--brand-primary), #7c3aed);
+      border: none;
+      border-radius: var(--radius-md);
+      color: white;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+      white-space: nowrap;
+    }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 20px var(--brand-primary-glow); }
+    .btn-primary svg { width: 15px; height: 15px; fill: white; }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .btn-secondary:hover { border-color: var(--border-active); background: rgba(99,102,241,0.06); }
+
+    /* 服务器卡片 */
+    .server-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .server-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      cursor: pointer;
+      transition: all var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+    .server-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--brand-primary), var(--brand-secondary));
+      opacity: 0;
+      transition: opacity var(--transition);
+    }
+    .server-card:hover { border-color: rgba(99,102,241,0.3); transform: translateY(-2px); box-shadow: var(--shadow-md); }
+    .server-card:hover::before { opacity: 1; }
+    .server-card.recommended {
+      border-color: rgba(99,102,241,0.4);
+      background: rgba(99,102,241,0.05);
+    }
+    .server-card.recommended::before { opacity: 1; }
+
+    .card-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: var(--radius-full);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      margin-bottom: 12px;
+    }
+    .badge-recommended {
+      background: rgba(99,102,241,0.15);
+      color: var(--brand-accent);
+      border: 1px solid rgba(99,102,241,0.3);
+    }
+    .badge-economy {
+      background: rgba(16,185,129,0.1);
+      color: var(--brand-success);
+      border: 1px solid rgba(16,185,129,0.25);
+    }
+    .badge-performance {
+      background: rgba(245,158,11,0.1);
+      color: var(--brand-warning);
+      border: 1px solid rgba(245,158,11,0.25);
+    }
+
+    .server-name { font-size: 16px; font-weight: 700; color: var(--text-primary); margin-bottom: 4px; }
+    .server-tagline { font-size: 12px; color: var(--text-secondary); margin-bottom: 16px; }
+
+    .spec-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .spec-item {
+      background: var(--bg-surface);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+    }
+    .spec-label { font-size: 10px; color: var(--text-muted); margin-bottom: 2px; }
+    .spec-value { font-size: 12px; font-weight: 600; color: var(--text-primary); }
+
+    .perf-bar-wrap { margin-top: 12px; }
+    .perf-bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+    .perf-bar-track {
+      height: 4px;
+      background: var(--bg-overlay);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .perf-bar-fill {
+      height: 100%;
+      border-radius: 2px;
+      background: linear-gradient(90deg, var(--brand-primary), var(--brand-secondary));
+      transition: width 1s ease;
+    }
+
+    /* 模型搭配 */
+    .model-pairing {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .model-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .model-table th {
+      text-align: left;
+      padding: 12px 16px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-default);
+    }
+    .model-table td {
+      padding: 12px 16px;
+      font-size: 12px;
+      border-bottom: 1px solid var(--border-default);
+    }
+    .model-table tr:last-child td { border-bottom: none; }
+    .model-table tr:hover td { background: rgba(99,102,241,0.04); }
+
+    .model-name-cell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .model-icon {
+      width: 28px; height: 28px;
+      border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px;
+      background: var(--bg-overlay);
+    }
+    .model-name { font-weight: 600; color: var(--text-primary); }
+    .model-params { font-size: 10px; color: var(--text-muted); }
+
+    .speedup-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px 8px;
+      border-radius: var(--radius-full);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .speedup-high { background: rgba(16,185,129,0.12); color: var(--brand-success); }
+    .speedup-medium { background: rgba(245,158,11,0.12); color: var(--brand-warning); }
+
+    /* 确认操作区 */
+    .confirm-section {
+      background: linear-gradient(135deg, rgba(99,102,241,0.08), rgba(6,182,212,0.05));
+      border: 1px solid rgba(99,102,241,0.2);
+      border-radius: var(--radius-xl);
+      padding: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .confirm-info h3 { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+    .confirm-info p { font-size: 13px; color: var(--text-secondary); }
+    .confirm-actions { display: flex; gap: 12px; flex-shrink: 0; }
+
+    /* ============================================================
+       视图 3：自动化实施监控
+    ============================================================ */
+    #view-deploy {
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 28px 32px;
+      gap: 24px;
+      background: var(--bg-base);
+    }
+
+    #view-deploy::-webkit-scrollbar { width: 4px; }
+    #view-deploy::-webkit-scrollbar-thumb { background: var(--bg-subtle); border-radius: 4px; }
+
+    /* 总体进度 */
+    .overall-progress {
+      background: linear-gradient(135deg, rgba(99,102,241,0.1), rgba(6,182,212,0.06));
+      border: 1px solid rgba(99,102,241,0.2);
+      border-radius: var(--radius-xl);
+      padding: 28px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .progress-info h2 { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+    .progress-info p { font-size: 13px; color: var(--text-secondary); }
+
+    .progress-ring-wrap {
+      position: relative;
+      width: 100px; height: 100px;
+    }
+    .progress-ring { transform: rotate(-90deg); }
+    .progress-ring-bg { fill: none; stroke: var(--bg-overlay); stroke-width: 8; }
+    .progress-ring-fill {
+      fill: none;
+      stroke: url(#progressGrad);
+      stroke-width: 8;
+      stroke-linecap: round;
+      stroke-dasharray: 283;
+      stroke-dashoffset: 71; /* 75% done = 283 * 0.25 */
+      transition: stroke-dashoffset 1s ease;
+    }
+    .progress-ring-text {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+    }
+    .progress-ring-text .pct { font-size: 22px; font-weight: 800; color: var(--text-primary); }
+    .progress-ring-text .lbl { font-size: 10px; color: var(--text-muted); }
+
+    /* 阶段流程 */
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .pipeline-step {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      padding: 16px 14px;
+      text-align: center;
+      position: relative;
+      transition: all var(--transition);
+    }
+    .pipeline-step::after {
+      content: '→';
+      position: absolute;
+      right: -14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 14px;
+      z-index: 1;
+    }
+    .pipeline-step:last-child::after { display: none; }
+    .pipeline-step.done {
+      border-color: rgba(16,185,129,0.3);
+      background: rgba(16,185,129,0.05);
+    }
+    .pipeline-step.running {
+      border-color: rgba(99,102,241,0.4);
+      background: rgba(99,102,241,0.06);
+      box-shadow: 0 0 16px rgba(99,102,241,0.15);
+    }
+    .pipeline-step.pending { opacity: 0.5; }
+
+    .pipeline-icon {
+      font-size: 22px;
+      margin-bottom: 6px;
+      display: block;
+    }
+    .pipeline-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+    .pipeline-status {
+      font-size: 10px;
+      font-weight: 500;
+    }
+    .status-done { color: var(--brand-success); }
+    .status-running { color: var(--brand-primary); }
+    .status-pending { color: var(--text-muted); }
+
+    /* 实时日志 */
+    .log-panel {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+    .log-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-default);
+      background: var(--bg-surface);
+    }
+    .log-title { font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+    .log-live {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      color: var(--brand-success);
+      font-weight: 600;
+    }
+    .log-live-dot {
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: var(--brand-success);
+      animation: pulse 1.5s infinite;
+    }
+    .log-body {
+      padding: 16px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.7;
+      max-height: 200px;
+      overflow-y: auto;
+      background: #0a0a0c;
+    }
+    .log-body::-webkit-scrollbar { width: 3px; }
+    .log-body::-webkit-scrollbar-thumb { background: var(--bg-subtle); }
+
+    .log-line { display: flex; gap: 12px; }
+    .log-time { color: var(--text-muted); flex-shrink: 0; }
+    .log-tag {
+      padding: 0 6px;
+      border-radius: 3px;
+      font-size: 10px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .log-tag.info { background: rgba(99,102,241,0.2); color: var(--brand-accent); }
+    .log-tag.success { background: rgba(16,185,129,0.15); color: var(--brand-success); }
+    .log-tag.warn { background: rgba(245,158,11,0.15); color: var(--brand-warning); }
+    .log-msg { color: var(--text-secondary); flex: 1; }
+    .log-msg em { color: var(--brand-secondary); font-style: normal; }
+
+    /* 指标卡片 */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .metric-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+    .metric-card::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 2px;
+    }
+    .metric-card.primary::after { background: linear-gradient(90deg, var(--brand-primary), var(--brand-accent)); }
+    .metric-card.success::after { background: var(--brand-success); }
+    .metric-card.warning::after { background: var(--brand-warning); }
+    .metric-card.info::after { background: var(--brand-secondary); }
+
+    .metric-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .metric-value {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+    .metric-unit { font-size: 13px; font-weight: 400; color: var(--text-secondary); }
+    .metric-trend {
+      font-size: 11px;
+      color: var(--brand-success);
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    /* ============================================================
+       底部视图切换 Tab（Demo 用）
+    ============================================================ */
+    .demo-switcher {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 8px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-full);
+      padding: 6px;
+      z-index: 1000;
+      box-shadow: var(--shadow-md);
+    }
+    .demo-tab {
+      padding: 7px 18px;
+      border-radius: var(--radius-full);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text-secondary);
+      transition: all var(--transition);
+      border: none;
+      background: transparent;
+    }
+    .demo-tab.active {
+      background: linear-gradient(135deg, var(--brand-primary), #7c3aed);
+      color: white;
+    }
+    .demo-tab:hover:not(.active) { color: var(--text-primary); background: var(--bg-overlay); }
+
+    /* ============================================================
+       滚动条全局
+    ============================================================ */
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--bg-subtle); border-radius: 2px; }
+
+    /* ============================================================
+       动画工具
+    ============================================================ */
+    @keyframes fade-in-up {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in { animation: fade-in-up 0.4s ease forwards; }
+
+    /* 响应式简化 */
+    @media (max-width: 1024px) {
+      .server-cards { grid-template-columns: 1fr 1fr; }
+      .pipeline { grid-template-columns: repeat(3, 1fr); }
+      .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- ===================== 侧边栏 ===================== -->
+  <aside class="sidebar">
+    <div class="sidebar__brand">
+      <div class="brand-logo">
+        <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      </div>
+      <div>
+        <div class="brand-name">InferCore</div>
+        <div class="brand-tagline">AI 算力智能助手</div>
+      </div>
+    </div>
+
+    <nav class="sidebar__nav">
+      <div class="nav-section-label">工作台</div>
+
+      <div class="nav-item active" onclick="switchView('chat')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        AI 需求咨询
+        <span class="nav-badge">1</span>
+      </div>
+
+      <div class="nav-item" onclick="switchView('proposal')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+        方案推荐
+      </div>
+
+      <div class="nav-item" onclick="switchView('deploy')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        部署监控
+      </div>
+
+      <div class="nav-section-label">管理</div>
+
+      <div class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        历史方案
+      </div>
+
+      <div class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="8" height="8" rx="1"/><rect x="14" y="2" width="8" height="8" rx="1"/><rect x="2" y="14" width="8" height="8" rx="1"/><rect x="14" y="14" width="8" height="8" rx="1"/></svg>
+        服务器管理
+      </div>
+
+      <div class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.41 1.41M5.34 18.66l-1.41 1.41M19.07 19.07l-1.41-1.41M5.34 5.34L3.93 3.93M21 12h-3M6 12H3M12 21v-3M12 6V3"/></svg>
+        系统设置
+      </div>
+    </nav>
+
+    <div class="sidebar__footer">
+      <div class="system-status">
+        <div class="status-dot"></div>
+        <span class="status-text">推理引擎 · 运行中</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===================== 顶部栏 ===================== -->
+  <header class="top-bar">
+    <div class="top-bar__breadcrumb">
+      <span>工作台</span>
+      <span class="sep">/</span>
+      <span class="current" id="breadcrumb-current">AI 需求咨询</span>
+    </div>
+    <div class="top-bar__actions">
+      <button class="btn-icon badge-dot" title="通知">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      </button>
+      <button class="btn-icon" title="帮助">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      </button>
+      <div class="user-avatar">ZH</div>
+    </div>
+  </header>
+
+  <!-- ===================== 主内容 ===================== -->
+  <main class="main-content">
+
+    <!-- ===== 视图 1: AI 咨询 ===== -->
+    <div id="view-chat" class="view active">
+      <div class="chat-layout">
+
+        <!-- 对话区 -->
+        <div class="chat-area">
+          <div class="chat-messages" id="chatMessages">
+
+            <!-- 欢迎 -->
+            <div class="welcome-banner">
+              <div class="welcome-icon">
+                <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
+              </div>
+              <div class="welcome-title">您好，我是 InferCore AI 助手 ✦</div>
+              <div class="welcome-subtitle">
+                我将根据您的 AI 使用场景和性能要求，为您智能匹配最优的服务器与大模型搭配方案，并自动完成推理加速部署。
+              </div>
+            </div>
+
+            <!-- 快捷提示 -->
+            <div class="quick-prompts">
+              <div class="quick-prompt-card" onclick="sendQuick('我需要部署 Llama 3.1 70B 做智能客服，要求响应延迟低于 500ms')">
+                <div class="qp-icon">🤖</div>
+                <div class="qp-title">智能客服部署</div>
+                <div class="qp-desc">低延迟对话，高并发响应</div>
+              </div>
+              <div class="quick-prompt-card" onclick="sendQuick('我需要用大模型做代码辅助生成，团队有 50 人同时使用')">
+                <div class="qp-icon">💻</div>
+                <div class="qp-title">代码生成助手</div>
+                <div class="qp-desc">多用户并发，流式输出</div>
+              </div>
+              <div class="quick-prompt-card" onclick="sendQuick('我们要做 RAG 知识库问答系统，文档量约 100 万页')">
+                <div class="qp-icon">📚</div>
+                <div class="qp-title">RAG 知识问答</div>
+                <div class="qp-desc">大规模检索，精准生成</div>
+              </div>
+              <div class="quick-prompt-card" onclick="sendQuick('我需要本地部署多模态模型处理图文内容')">
+                <div class="qp-icon">🎨</div>
+                <div class="qp-title">多模态应用</div>
+                <div class="qp-desc">图文理解，视觉问答</div>
+              </div>
+            </div>
+
+            <!-- AI 消息示例 -->
+            <div class="message ai">
+              <div class="msg-avatar ai">AI</div>
+              <div class="msg-content">
+                <div class="msg-bubble">
+                  您好！为了给您推荐最合适的算力方案，我需要了解以下几个关键信息：<br><br>
+                  1️⃣ <strong>应用场景</strong>：您的 AI 应用主要用于什么场景？（客服对话、内容生成、代码辅助、图像处理等）<br>
+                  2️⃣ <strong>模型偏好</strong>：是否有指定的大模型（如 Llama、Qwen、DeepSeek 等），或者希望由我推荐？<br>
+                  3️⃣ <strong>性能指标</strong>：对响应延迟和并发量有什么具体要求？<br>
+                  4️⃣ <strong>规模估算</strong>：预计日均请求量和并发用户数大概是多少？
+                </div>
+                <div class="msg-time">09:32</div>
+              </div>
+            </div>
+
+            <!-- 用户消息示例 -->
+            <div class="message user">
+              <div class="msg-avatar user-av">我</div>
+              <div class="msg-content">
+                <div class="msg-bubble">
+                  我们要做一个企业级智能客服系统，使用 DeepSeek-V3 模型。要求单次响应延迟控制在 800ms 以内，高峰期大概有 200 个并发用户同时对话。
+                </div>
+                <div class="msg-time">09:34</div>
+              </div>
+            </div>
+
+            <!-- AI 分析回复 -->
+            <div class="message ai">
+              <div class="msg-avatar ai">AI</div>
+              <div class="msg-content">
+                <div class="msg-bubble">
+                  了解您的需求了！让我来分析一下技术要点：<br><br>
+                  📌 <strong>模型参数量</strong>：DeepSeek-V3 为 671B MoE 架构，激活参数约 37B<br>
+                  📌 <strong>延迟目标</strong>：800ms P99 延迟，需要高效的推理优化<br>
+                  📌 <strong>并发需求</strong>：200 QPS 峰值，需要批处理 + 连续批次技术<br><br>
+                  ⚡ 我将为您匹配 <strong>vLLM + FP8 量化</strong> 加速方案，预计可达到 <strong>3.2倍推理提速</strong>。<br><br>
+                  正在为您生成最优服务器配置方案，请稍候...
+                </div>
+                <div class="msg-time">09:35</div>
+              </div>
+            </div>
+
+            <!-- 思考中 -->
+            <div class="message ai" id="thinkingMsg">
+              <div class="msg-avatar ai">AI</div>
+              <div class="msg-content">
+                <div class="thinking">
+                  <div class="thinking-dot"></div>
+                  <div class="thinking-dot"></div>
+                  <div class="thinking-dot"></div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- 输入框 -->
+          <div class="chat-input-area">
+            <div class="chat-input-wrapper">
+              <textarea
+                class="chat-input"
+                id="chatInput"
+                rows="1"
+                placeholder="描述您的 AI 应用场景、性能要求或直接提问…"
+                onkeydown="handleKey(event)"
+              ></textarea>
+              <button class="btn-send" onclick="sendMessage()">
+                <svg viewBox="0 0 24 24"><path d="M22 2L11 13M22 2L15 22l-4-9-9-4 20-7z"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右侧上下文 -->
+        <div class="context-panel">
+          <div>
+            <div class="panel-section-title">已提取需求</div>
+            <div class="info-card">
+              <div class="req-item">
+                <span class="req-label">应用场景</span>
+                <span class="req-value">企业客服</span>
+              </div>
+              <div class="req-item">
+                <span class="req-label">目标模型</span>
+                <span class="req-value">DeepSeek-V3</span>
+              </div>
+              <div class="req-item">
+                <span class="req-label">延迟要求</span>
+                <span class="req-value">≤ 800ms</span>
+              </div>
+              <div class="req-item">
+                <span class="req-label">并发用户</span>
+                <span class="req-value">200 QPS</span>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="panel-section-title">技术标签</div>
+            <div class="info-card" style="padding:12px 14px 8px;">
+              <span class="requirement-tag">🚀 低延迟</span>
+              <span class="requirement-tag">📊 高并发</span>
+              <span class="requirement-tag">💬 对话场景</span>
+              <span class="requirement-tag">🔵 MoE 模型</span>
+              <span class="requirement-tag">⚡ FP8 量化</span>
+              <span class="requirement-tag">🔄 vLLM</span>
+            </div>
+          </div>
+
+          <div>
+            <div class="panel-section-title">进展步骤</div>
+            <div class="info-card" style="padding:14px;">
+              <div class="step-list">
+                <div class="step-item">
+                  <div class="step-dot done">✓</div>
+                  <div class="step-text">需求确认</div>
+                </div>
+                <div class="step-item">
+                  <div class="step-dot done">✓</div>
+                  <div class="step-text">性能目标分析</div>
+                </div>
+                <div class="step-item">
+                  <div class="step-dot active">3</div>
+                  <div class="step-text active">生成服务器方案</div>
+                </div>
+                <div class="step-item">
+                  <div class="step-dot">4</div>
+                  <div class="step-text">客户确认方案</div>
+                </div>
+                <div class="step-item">
+                  <div class="step-dot">5</div>
+                  <div class="step-text">自动化部署</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <button class="btn-primary" style="width:100%;justify-content:center;" onclick="switchView('proposal')">
+              <svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-9"/></svg>
+              查看推荐方案
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ===== 视图 2: 方案推荐 ===== -->
+    <div id="view-proposal" class="view">
+
+      <div class="section-header">
+        <div>
+          <div class="section-title">为您推荐的算力方案</div>
+          <div class="section-subtitle">基于您的需求分析，AI 匹配了以下 3 套服务器方案，推荐方案已标记</div>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <button class="btn-secondary" onclick="switchView('chat')">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+            重新咨询
+          </button>
+        </div>
+      </div>
+
+      <!-- 服务器方案卡片 -->
+      <div class="server-cards">
+        <!-- 经济型 -->
+        <div class="server-card" onclick="selectCard(this)">
+          <div class="card-badge badge-economy">💚 经济适用</div>
+          <div class="server-name">8× A100-80G</div>
+          <div class="server-tagline">满足基础需求，性价比最优</div>
+          <div class="spec-grid">
+            <div class="spec-item"><div class="spec-label">GPU 显存</div><div class="spec-value">640 GB</div></div>
+            <div class="spec-item"><div class="spec-label">GPU 算力</div><div class="spec-value">3.1 PFLOPS</div></div>
+            <div class="spec-item"><div class="spec-label">系统内存</div><div class="spec-value">2 TB DDR5</div></div>
+            <div class="spec-item"><div class="spec-label">互联带宽</div><div class="spec-value">NVLink 600G</div></div>
+          </div>
+          <div class="perf-bar-wrap">
+            <div class="perf-bar-label"><span>综合性能指数</span><span>72%</span></div>
+            <div class="perf-bar-track"><div class="perf-bar-fill" style="width:72%"></div></div>
+          </div>
+          <div class="perf-bar-wrap" style="margin-top:8px">
+            <div class="perf-bar-label"><span>延迟达标概率</span><span>88%</span></div>
+            <div class="perf-bar-track"><div class="perf-bar-fill" style="width:88%;background:linear-gradient(90deg,#10b981,#06b6d4)"></div></div>
+          </div>
+        </div>
+
+        <!-- 推荐型 -->
+        <div class="server-card recommended" onclick="selectCard(this)">
+          <div class="card-badge badge-recommended">⭐ AI 推荐</div>
+          <div class="server-name">8× H100-80G</div>
+          <div class="server-tagline">最优性能与成本的完美平衡</div>
+          <div class="spec-grid">
+            <div class="spec-item"><div class="spec-label">GPU 显存</div><div class="spec-value">640 GB</div></div>
+            <div class="spec-item"><div class="spec-label">GPU 算力</div><div class="spec-value">7.9 PFLOPS</div></div>
+            <div class="spec-item"><div class="spec-label">系统内存</div><div class="spec-value">4 TB DDR5</div></div>
+            <div class="spec-item"><div class="spec-label">互联带宽</div><div class="spec-value">NVLink 900G</div></div>
+          </div>
+          <div class="perf-bar-wrap">
+            <div class="perf-bar-label"><span>综合性能指数</span><span>94%</span></div>
+            <div class="perf-bar-track"><div class="perf-bar-fill" style="width:94%"></div></div>
+          </div>
+          <div class="perf-bar-wrap" style="margin-top:8px">
+            <div class="perf-bar-label"><span>延迟达标概率</span><span>99%</span></div>
+            <div class="perf-bar-track"><div class="perf-bar-fill" style="width:99%;background:linear-gradient(90deg,#10b981,#06b6d4)"></div></div>
+          </div>
+        </div>
+
+        <!-- 旗舰型 -->
+        <div class="server-card" onclick="selectCard(this)">
+          <div class="card-badge badge-performance">🔥 旗舰性能</div>
+          <div class="server-name">16× H200-141G</div>
+          <div class="server-tagline">极致算力，面向爆发业务增长</div>
+          <div class="spec-grid">
+            <div class="spec-item"><div class="spec-label">GPU 显存</div><div class="spec-value">2.2 TB</div></div>
+            <div class="spec-item"><div class="spec-label">GPU 算力</div><div class="spec-value">18.5 PFLOPS</div></div>
+            <div class="spec-item"><div class="spec-label">系统内存</div><div class="spec-value">8 TB DDR5</div></div>
+            <div class="spec-item"><div class="spec-label">互联带宽</div><div class="spec-value">NVLink 3.6T</div></div>
+          </div>
+          <div class="perf-bar-wrap">
+            <div class="perf-bar-label"><span>综合性能指数</span><span>100%</span></div>
+            <div class="perf-bar-track"><div class="perf-bar-fill" style="width:100%"></div></div>
+          </div>
+          <div class="perf-bar-wrap" style="margin-top:8px">
+            <div class="perf-bar-label"><span>延迟达标概率</span><span>100%</span></div>
+            <div class="perf-bar-track"><div class="perf-bar-fill" style="width:100%;background:linear-gradient(90deg,#10b981,#06b6d4)"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 大模型搭配方案 -->
+      <div>
+        <div style="font-size:15px;font-weight:700;margin-bottom:12px;">📋 大模型 × 推理加速方案</div>
+        <div class="model-pairing">
+          <table class="model-table">
+            <thead>
+              <tr>
+                <th>模型</th>
+                <th>量化策略</th>
+                <th>推理框架</th>
+                <th>加速倍数</th>
+                <th>显存占用</th>
+                <th>吞吐量</th>
+                <th>P99 延迟</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <div class="model-name-cell">
+                    <div class="model-icon">🌊</div>
+                    <div>
+                      <div class="model-name">DeepSeek-V3</div>
+                      <div class="model-params">671B MoE · 推荐</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span style="color:var(--brand-accent);font-weight:600;">FP8 量化</span></td>
+                <td>vLLM 0.7</td>
+                <td><span class="speedup-chip speedup-high">↑ 3.2×</span></td>
+                <td>480 GB</td>
+                <td>2,840 tok/s</td>
+                <td style="color:var(--brand-success);font-weight:700;">420ms ✓</td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="model-name-cell">
+                    <div class="model-icon">🦙</div>
+                    <div>
+                      <div class="model-name">Llama 3.1 70B</div>
+                      <div class="model-params">70B Dense · 备选</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span style="color:var(--brand-warning);font-weight:600;">AWQ INT4</span></td>
+                <td>SGLang</td>
+                <td><span class="speedup-chip speedup-high">↑ 4.1×</span></td>
+                <td>42 GB</td>
+                <td>6,200 tok/s</td>
+                <td style="color:var(--brand-success);font-weight:700;">180ms ✓</td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="model-name-cell">
+                    <div class="model-icon">🌐</div>
+                    <div>
+                      <div class="model-name">Qwen2.5 72B</div>
+                      <div class="model-params">72B Dense · 可选</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span style="color:var(--brand-warning);font-weight:600;">GPTQ INT4</span></td>
+                <td>TRT-LLM</td>
+                <td><span class="speedup-chip speedup-medium">↑ 2.8×</span></td>
+                <td>46 GB</td>
+                <td>5,100 tok/s</td>
+                <td style="color:var(--brand-success);font-weight:700;">240ms ✓</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 确认方案 -->
+      <div class="confirm-section">
+        <div class="confirm-info">
+          <h3>🎯 当前已选：<span style="color:var(--brand-accent)">8× H100-80G</span> + <span style="color:var(--brand-secondary)">DeepSeek-V3 FP8</span></h3>
+          <p>预计加速 3.2×，P99 延迟 420ms（满足 ≤800ms 要求），系统吞吐量 2,840 tok/s，完全覆盖 200 QPS 并发。</p>
+        </div>
+        <div class="confirm-actions">
+          <button class="btn-secondary">导出方案 PDF</button>
+          <button class="btn-primary" onclick="switchView('deploy')">
+            <svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            确认并开始部署
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ===== 视图 3: 部署监控 ===== -->
+    <div id="view-deploy" class="view">
+
+      <!-- 总体进度 -->
+      <div class="overall-progress">
+        <div class="progress-info">
+          <h2>🚀 自动化推理加速部署中</h2>
+          <p>服务器：<strong>8× H100-80G</strong> &nbsp;|&nbsp; 模型：<strong>DeepSeek-V3 FP8</strong> &nbsp;|&nbsp; 框架：<strong>vLLM 0.7</strong></p>
+          <p style="margin-top:8px;font-size:12px;color:var(--brand-warning)">⏱ 预计剩余时间：约 8 分钟</p>
+        </div>
+        <div class="progress-ring-wrap">
+          <svg class="progress-ring" width="100" height="100" viewBox="0 0 100 100">
+            <defs>
+              <linearGradient id="progressGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" style="stop-color:#6366f1"/>
+                <stop offset="100%" style="stop-color:#06b6d4"/>
+              </linearGradient>
+            </defs>
+            <circle class="progress-ring-bg" cx="50" cy="50" r="45"/>
+            <circle class="progress-ring-fill" cx="50" cy="50" r="45"/>
+          </svg>
+          <div class="progress-ring-text">
+            <div class="pct">75%</div>
+            <div class="lbl">完成</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 流水线阶段 -->
+      <div>
+        <div style="font-size:15px;font-weight:700;margin-bottom:12px;">部署流水线</div>
+        <div class="pipeline">
+          <div class="pipeline-step done">
+            <span class="pipeline-icon">🔍</span>
+            <div class="pipeline-label">环境检测</div>
+            <div class="pipeline-status status-done">已完成</div>
+          </div>
+          <div class="pipeline-step done">
+            <span class="pipeline-icon">📦</span>
+            <div class="pipeline-label">模型下载</div>
+            <div class="pipeline-status status-done">已完成</div>
+          </div>
+          <div class="pipeline-step done">
+            <span class="pipeline-icon">⚙️</span>
+            <div class="pipeline-label">量化转换</div>
+            <div class="pipeline-status status-done">已完成</div>
+          </div>
+          <div class="pipeline-step running">
+            <span class="pipeline-icon">🔧</span>
+            <div class="pipeline-label">引擎编译</div>
+            <div class="pipeline-status status-running">进行中…</div>
+          </div>
+          <div class="pipeline-step pending">
+            <span class="pipeline-icon">✅</span>
+            <div class="pipeline-label">验证测试</div>
+            <div class="pipeline-status status-pending">等待中</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 实时性能指标 -->
+      <div>
+        <div style="font-size:15px;font-weight:700;margin-bottom:12px;">实时性能指标</div>
+        <div class="metrics-grid">
+          <div class="metric-card primary">
+            <div class="metric-label">⚡ 推理速度</div>
+            <div class="metric-value">2,840<span class="metric-unit"> tok/s</span></div>
+            <div class="metric-trend">↑ 已提升 3.2×</div>
+          </div>
+          <div class="metric-card success">
+            <div class="metric-label">⏱ P99 延迟</div>
+            <div class="metric-value">420<span class="metric-unit"> ms</span></div>
+            <div class="metric-trend">✓ 满足 ≤800ms 要求</div>
+          </div>
+          <div class="metric-card warning">
+            <div class="metric-label">🔥 GPU 利用率</div>
+            <div class="metric-value">87<span class="metric-unit"> %</span></div>
+            <div class="metric-trend">↑ 较优化前 +41%</div>
+          </div>
+          <div class="metric-card info">
+            <div class="metric-label">💾 显存利用率</div>
+            <div class="metric-value">75<span class="metric-unit"> %</span></div>
+            <div class="metric-trend">480 GB / 640 GB</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 实时日志 -->
+      <div class="log-panel">
+        <div class="log-header">
+          <div class="log-title">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 17L10 11 4 5M12 19h8"/></svg>
+            实施日志
+          </div>
+          <div class="log-live">
+            <div class="log-live-dot"></div>
+            实时推流
+          </div>
+        </div>
+        <div class="log-body" id="logBody">
+          <div class="log-line"><span class="log-time">09:36:01</span><span class="log-tag info">INFO</span><span class="log-msg">开始部署任务 <em>#INFER-20260330-001</em></span></div>
+          <div class="log-line"><span class="log-time">09:36:05</span><span class="log-tag info">INFO</span><span class="log-msg">检测 GPU 环境：<em>8× NVIDIA H100 80GB SXM5</em> 均正常</span></div>
+          <div class="log-line"><span class="log-time">09:36:12</span><span class="log-tag success">OK</span><span class="log-msg">CUDA 12.4 + cuDNN 9.0 环境验证通过</span></div>
+          <div class="log-line"><span class="log-time">09:37:03</span><span class="log-tag info">INFO</span><span class="log-msg">开始拉取 <em>DeepSeek-V3</em> 模型权重（BF16，约 1.3 TB）</span></div>
+          <div class="log-line"><span class="log-time">09:40:28</span><span class="log-tag success">OK</span><span class="log-msg">模型权重下载完成，校验 MD5 通过</span></div>
+          <div class="log-line"><span class="log-time">09:40:35</span><span class="log-tag info">INFO</span><span class="log-msg">启动 <em>FP8 量化</em> 转换流程（AutoFP8 算法）</span></div>
+          <div class="log-line"><span class="log-time">09:43:11</span><span class="log-tag success">OK</span><span class="log-msg">FP8 量化完成，显存占用从 1.3TB 降至 <em>480 GB</em></span></div>
+          <div class="log-line"><span class="log-time">09:43:20</span><span class="log-tag info">INFO</span><span class="log-msg">编译 vLLM PagedAttention + CUDA Graph 推理引擎...</span></div>
+          <div class="log-line"><span class="log-time">09:44:55</span><span class="log-tag warn">BUILD</span><span class="log-msg">正在编译 MoE 专家路由算子（预计耗时 4 分钟）</span></div>
+          <div class="log-line"><span class="log-time">09:45:30</span><span class="log-tag info">INFO</span><span class="log-msg">当前进度：引擎编译 62%，GPU 负载 87%...</span></div>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+</div>
+
+<!-- 演示视图切换按钮 -->
+<div class="demo-switcher">
+  <button class="demo-tab active" onclick="switchView('chat')">💬 AI 咨询</button>
+  <button class="demo-tab" onclick="switchView('proposal')">📋 方案推荐</button>
+  <button class="demo-tab" onclick="switchView('deploy')">🚀 部署监控</button>
+</div>
+
+<script>
+  // ===== 视图切换 =====
+  const breadcrumbs = {
+    chat: 'AI 需求咨询',
+    proposal: '方案推荐',
+    deploy: '部署监控'
+  };
+
+  function switchView(name) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById('view-' + name).classList.add('active');
+
+    document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+    const navItems = document.querySelectorAll('.nav-item');
+    const idx = { chat: 0, proposal: 1, deploy: 2 }[name];
+    if (navItems[idx]) navItems[idx].classList.add('active');
+
+    document.getElementById('breadcrumb-current').textContent = breadcrumbs[name];
+
+    document.querySelectorAll('.demo-tab').forEach((t, i) => {
+      t.classList.toggle('active', i === idx);
+    });
+  }
+
+  // ===== 聊天发送 =====
+  function handleKey(e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  }
+
+  function sendQuick(text) {
+    document.getElementById('chatInput').value = text;
+    sendMessage();
+  }
+
+  function sendMessage() {
+    const input = document.getElementById('chatInput');
+    const text = input.value.trim();
+    if (!text) return;
+
+    const messages = document.getElementById('chatMessages');
+
+    // 添加用户消息
+    const userMsg = document.createElement('div');
+    userMsg.className = 'message user fade-in';
+    userMsg.innerHTML = `
+      <div class="msg-avatar user-av">我</div>
+      <div class="msg-content">
+        <div class="msg-bubble">${escapeHtml(text)}</div>
+        <div class="msg-time">${getCurrentTime()}</div>
+      </div>
+    `;
+    messages.insertBefore(userMsg, document.getElementById('thinkingMsg'));
+    input.value = '';
+
+    // 显示思考动画
+    document.getElementById('thinkingMsg').style.display = 'flex';
+    messages.scrollTop = messages.scrollHeight;
+
+    // 模拟 AI 回复
+    setTimeout(() => {
+      document.getElementById('thinkingMsg').style.display = 'none';
+      const aiMsg = document.createElement('div');
+      aiMsg.className = 'message ai fade-in';
+      aiMsg.innerHTML = `
+        <div class="msg-avatar ai">AI</div>
+        <div class="msg-content">
+          <div class="msg-bubble">
+            感谢您的补充！我已为您分析完毕。<br><br>
+            根据您的场景，我为您匹配了 <strong>3 套服务器方案</strong>，并结合推理加速技术（FP8 量化 + vLLM + PagedAttention），预计延迟可控制在 <strong>420ms</strong>，满足您的 800ms 要求。<br><br>
+            <span style="cursor:pointer;color:var(--brand-accent);text-decoration:underline;" onclick="switchView('proposal')">👉 点击查看详细方案 →</span>
+          </div>
+          <div class="msg-time">${getCurrentTime()}</div>
+        </div>
+      `;
+      messages.appendChild(aiMsg);
+      messages.scrollTop = messages.scrollHeight;
+    }, 2000);
+  }
+
+  function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.appendChild(document.createTextNode(text));
+    return div.innerHTML;
+  }
+
+  function getCurrentTime() {
+    const now = new Date();
+    return now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
+  }
+
+  // ===== 服务器卡片选择 =====
+  function selectCard(el) {
+    document.querySelectorAll('.server-card').forEach(c => c.classList.remove('recommended'));
+    el.classList.add('recommended');
+    const name = el.querySelector('.server-name').textContent;
+    const confirm = document.querySelector('.confirm-info h3');
+    if (confirm) {
+      confirm.innerHTML = `🎯 当前已选：<span style="color:var(--brand-accent)">${name}</span> + <span style="color:var(--brand-secondary)">DeepSeek-V3 FP8</span>`;
+    }
+  }
+
+  // ===== 日志滚动 =====
+  const logBody = document.getElementById('logBody');
+  if (logBody) {
+    logBody.scrollTop = logBody.scrollHeight;
+
+    setInterval(() => {
+      const now = new Date();
+      const ts = `${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}:${now.getSeconds().toString().padStart(2,'0')}`;
+      const progress = 62 + Math.floor(Math.random() * 3);
+      const newLine = document.createElement('div');
+      newLine.className = 'log-line';
+      newLine.innerHTML = `<span class="log-time">${ts}</span><span class="log-tag info">INFO</span><span class="log-msg">引擎编译进度 <em>${progress}%</em>，GPU 温度 72°C，内存 87%</span>`;
+      logBody.appendChild(newLine);
+      logBody.scrollTop = logBody.scrollHeight;
+    }, 3500);
+  }
+
+  // 初始化
+  document.getElementById('thinkingMsg').style.display = 'none';
+</script>
+
+</body>
+</html>
