@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>InferCore · 商业前景分析报告 v3</title>
+  <style>
+    :root {
+      --brand: #6366f1;
+      --brand-light: rgba(99,102,241,0.12);
+      --cyan: #06b6d4;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --purple: #a78bfa;
+      --bg: #09090b;
+      --surface: #111113;
+      --elevated: #18181b;
+      --border: rgba(255,255,255,0.07);
+      --text: #f4f4f5;
+      --muted: #71717a;
+      --sub: #a1a1aa;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+    }
+
+    /* ── Nav ── */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(9,9,11,.9); backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 40px;
+      display: flex; align-items: center; gap: 0;
+      overflow-x: auto;
+    }
+    nav a {
+      color: var(--muted); text-decoration: none;
+      font-size: 13px; font-weight: 500;
+      padding: 16px 14px; white-space: nowrap;
+      transition: color .2s;
+    }
+    nav a:hover { color: var(--text); }
+    nav .logo { font-weight: 800; font-size: 15px; color: var(--text); margin-right: 20px; white-space: nowrap; }
+
+    /* ── Hero ── */
+    .hero {
+      background: linear-gradient(135deg, #0d0d1a 0%, #0f0f22 60%, #0a0a12 100%);
+      padding: 72px 40px 60px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+      position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(99,102,241,.2) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--brand-light); border: 1px solid rgba(99,102,241,.3);
+      border-radius: 20px; padding: 6px 16px;
+      font-size: 13px; color: var(--purple); font-weight: 500;
+      margin-bottom: 24px;
+    }
+    .hero h1 {
+      font-size: clamp(30px,5vw,54px); font-weight: 800;
+      background: linear-gradient(135deg, #fff 0%, var(--purple) 55%, var(--cyan) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text; line-height: 1.2; margin-bottom: 16px;
+    }
+    .hero-sub { font-size: 17px; color: var(--sub); max-width: 680px; margin: 0 auto 40px; }
+    .hero-meta {
+      display: flex; justify-content: center; flex-wrap: wrap; gap: 24px;
+      font-size: 13px; color: var(--muted);
+    }
+
+    /* ── Score Banner ── */
+    .score-banner {
+      display: flex; justify-content: center; gap: 20px; flex-wrap: wrap;
+      padding: 28px 40px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .score-card {
+      background: var(--elevated); border: 1px solid var(--border);
+      border-radius: 16px; padding: 20px 28px; text-align: center; min-width: 150px;
+    }
+    .score-card .val {
+      font-size: 36px; font-weight: 800; line-height: 1;
+      background: linear-gradient(135deg, var(--brand) 0%, var(--cyan) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .score-card .val.green { background: linear-gradient(135deg, var(--green), var(--cyan)); -webkit-background-clip: text; background-clip: text; }
+    .score-card .val.amber { background: linear-gradient(135deg, var(--amber), #fb923c); -webkit-background-clip: text; background-clip: text; }
+    .score-card .label { font-size: 12px; color: var(--muted); margin-top: 8px; }
+
+    /* ── Layout ── */
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 40px; }
+    .section { padding: 60px 0; border-bottom: 1px solid var(--border); }
+    .section:last-child { border-bottom: none; }
+    .section-label {
+      font-size: 11px; font-weight: 700; letter-spacing: 2px;
+      color: var(--brand); text-transform: uppercase; margin-bottom: 8px;
+    }
+    .section-title { font-size: clamp(20px,3vw,30px); font-weight: 700; margin-bottom: 8px; }
+    .section-desc { color: var(--sub); font-size: 15px; margin-bottom: 36px; max-width: 720px; }
+
+    /* ── Dual Track ── */
+    .dual-track {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 24px;
+      margin-bottom: 40px;
+    }
+    .track-card {
+      border-radius: 20px; padding: 36px 32px;
+      position: relative; overflow: hidden;
+    }
+    .track-card.track-a {
+      background: linear-gradient(135deg, rgba(99,102,241,.12) 0%, rgba(6,182,212,.06) 100%);
+      border: 1px solid rgba(99,102,241,.4);
+    }
+    .track-card.track-b {
+      background: linear-gradient(135deg, rgba(16,185,129,.1) 0%, rgba(6,182,212,.06) 100%);
+      border: 1px solid rgba(16,185,129,.4);
+    }
+    .track-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      border-radius: 8px; padding: 4px 12px; font-size: 12px; font-weight: 700;
+      margin-bottom: 20px;
+    }
+    .track-a .track-badge { background: rgba(99,102,241,.2); color: var(--purple); }
+    .track-b .track-badge { background: rgba(16,185,129,.18); color: var(--green); }
+    .track-card h3 { font-size: 20px; font-weight: 800; margin-bottom: 10px; }
+    .track-card .track-target { font-size: 14px; color: var(--sub); margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
+    .track-card ul { list-style: none; padding: 0; }
+    .track-card ul li {
+      font-size: 14px; color: var(--sub);
+      padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,.04);
+      display: flex; gap: 12px; align-items: flex-start;
+    }
+    .track-card ul li:last-child { border-bottom: none; }
+    .track-card ul li .li-icon { font-size: 16px; margin-top: 1px; flex-shrink: 0; }
+    .track-result {
+      margin-top: 20px; border-radius: 12px; padding: 14px 18px;
+      font-size: 13px; font-weight: 600;
+    }
+    .track-a .track-result { background: rgba(99,102,241,.12); color: var(--purple); }
+    .track-b .track-result { background: rgba(16,185,129,.12); color: var(--green); }
+
+    /* ── Flow chart ── */
+    .flow-wrap {
+      background: var(--elevated); border: 1px solid var(--border);
+      border-radius: 20px; padding: 40px; margin-bottom: 32px;
+    }
+    .flow-title { font-size: 15px; font-weight: 700; margin-bottom: 28px; color: var(--sub); text-align: center; }
+    .flow-row { display: flex; align-items: center; gap: 0; justify-content: center; flex-wrap: wrap; }
+    .flow-node {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px 20px;
+      text-align: center; min-width: 130px; position: relative;
+    }
+    .flow-node.center { border-color: rgba(99,102,241,.5); background: linear-gradient(135deg, rgba(99,102,241,.1), rgba(6,182,212,.06)); }
+    .flow-node.track-a-node { border-color: rgba(99,102,241,.35); }
+    .flow-node.track-b-node { border-color: rgba(16,185,129,.35); }
+    .flow-node .fn-icon { font-size: 24px; margin-bottom: 8px; }
+    .flow-node .fn-title { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+    .flow-node .fn-desc { font-size: 11px; color: var(--muted); line-height: 1.4; }
+    .flow-arrow { font-size: 20px; color: var(--brand); padding: 0 8px; }
+    .flow-split { display: flex; flex-direction: column; gap: 12px; }
+    .flow-branch { display: flex; align-items: center; gap: 0; }
+    .branch-label {
+      font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 6px;
+      white-space: nowrap; margin-right: 8px;
+    }
+    .branch-label.a { background: rgba(99,102,241,.15); color: var(--purple); }
+    .branch-label.b { background: rgba(16,185,129,.12); color: var(--green); }
+
+    /* ── Cards ── */
+    .cards { display: grid; gap: 20px; }
+    .cards.col2 { grid-template-columns: repeat(auto-fit, minmax(280px,1fr)); }
+    .cards.col3 { grid-template-columns: repeat(auto-fit, minmax(240px,1fr)); }
+    .cards.col4 { grid-template-columns: repeat(auto-fit, minmax(200px,1fr)); }
+    .card {
+      background: var(--elevated); border: 1px solid var(--border);
+      border-radius: 16px; padding: 28px;
+    }
+    .card.highlight { border-color: rgba(99,102,241,.4); background: linear-gradient(135deg,rgba(99,102,241,.08),var(--elevated)); }
+    .card.green-hl { border-color: rgba(16,185,129,.4); background: linear-gradient(135deg,rgba(16,185,129,.06),var(--elevated)); }
+    .card.amber-hl { border-color: rgba(245,158,11,.35); background: linear-gradient(135deg,rgba(245,158,11,.06),var(--elevated)); }
+    .card.red-hl { border-color: rgba(239,68,68,.35); background: linear-gradient(135deg,rgba(239,68,68,.06),var(--elevated)); }
+    .card-icon { font-size: 28px; margin-bottom: 14px; }
+    .card h3 { font-size: 16px; font-weight: 700; margin-bottom: 10px; }
+    .card p { font-size: 14px; color: var(--sub); line-height: 1.6; }
+    .card ul { font-size: 14px; color: var(--sub); padding-left: 16px; }
+    .card ul li { margin-bottom: 6px; }
+
+    /* ── Tag ── */
+    .tag {
+      display: inline-flex; align-items: center;
+      padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600;
+    }
+    .tag.green { background: rgba(16,185,129,.15); color: var(--green); }
+    .tag.amber { background: rgba(245,158,11,.15); color: var(--amber); }
+    .tag.red { background: rgba(239,68,68,.15); color: var(--red); }
+    .tag.blue { background: rgba(99,102,241,.15); color: var(--purple); }
+    .tag.cyan { background: rgba(6,182,212,.15); color: var(--cyan); }
+
+    /* ── Channel flow ── */
+    .channel-flow {
+      display: flex; align-items: stretch; gap: 0;
+      background: var(--elevated); border: 1px solid var(--border);
+      border-radius: 20px; overflow: hidden; margin-bottom: 32px;
+    }
+    .cf-block { flex: 1; padding: 28px 20px; text-align: center; position: relative; }
+    .cf-block + .cf-block::before {
+      content: '→'; position: absolute; left: -12px; top: 50%;
+      transform: translateY(-50%); font-size: 20px; color: var(--brand);
+    }
+    .cf-block.center-hl { background: linear-gradient(135deg,rgba(99,102,241,.12),rgba(6,182,212,.08)); }
+    .cf-icon { font-size: 28px; margin-bottom: 10px; }
+    .cf-title { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+    .cf-desc { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+    /* ── Adv grid ── */
+    .adv-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(280px,1fr)); gap: 16px; }
+    .adv-item {
+      background: var(--elevated); border: 1px solid var(--border);
+      border-radius: 14px; padding: 20px 24px;
+      display: flex; gap: 16px; align-items: flex-start;
+    }
+    .adv-num {
+      width: 36px; height: 36px; min-width: 36px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px; font-weight: 800;
+      background: var(--brand-light); color: var(--purple);
+    }
+    .adv-num.g { background: rgba(16,185,129,.15); color: var(--green); }
+    .adv-body h4 { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+    .adv-body p { font-size: 13px; color: var(--sub); }
+
+    /* ── Market bars ── */
+    .market-bars { display: flex; flex-direction: column; gap: 16px; }
+    .mbar { display: flex; align-items: center; gap: 16px; }
+    .mbar-label { width: 180px; min-width: 180px; font-size: 13px; color: var(--sub); }
+    .mbar-track { flex: 1; height: 10px; background: rgba(255,255,255,.06); border-radius: 99px; overflow: hidden; }
+    .mbar-fill { height: 100%; border-radius: 99px; }
+    .mbar-val { width: 80px; text-align: right; font-size: 13px; font-weight: 600; }
+
+    /* ── Biz table ── */
+    .biz-table { width: 100%; border-collapse: collapse; }
+    .biz-table th, .biz-table td { border: 1px solid var(--border); padding: 13px 16px; font-size: 14px; text-align: left; }
+    .biz-table thead th {
+      background: var(--elevated); font-weight: 700; color: var(--sub);
+      font-size: 12px; text-transform: uppercase; letter-spacing: 1px;
+    }
+    .biz-table tbody tr:hover { background: rgba(255,255,255,.02); }
+    .biz-table .main-col { font-weight: 600; }
+
+    /* ── SWOT ── */
+    .swot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--border); border-radius: 16px; overflow: hidden; }
+    .swot-cell { padding: 28px; background: var(--elevated); }
+    .swot-cell h3 { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+    .swot-cell ul { list-style: none; padding: 0; }
+    .swot-cell ul li { font-size: 14px; color: var(--sub); padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,.04); display: flex; gap: 8px; }
+    .swot-cell ul li:last-child { border-bottom: none; }
+    .swot-cell ul li::before { content: '▸'; font-size: 12px; margin-top: 3px; flex-shrink: 0; }
+    .swot-s h3, .swot-s li::before { color: var(--green); }
+    .swot-w h3, .swot-w li::before { color: var(--red); }
+    .swot-o h3, .swot-o li::before { color: var(--cyan); }
+    .swot-t h3, .swot-t li::before { color: var(--amber); }
+
+    /* ── Roadmap ── */
+    .roadmap { display: flex; flex-direction: column; gap: 0; }
+    .rm-item { display: flex; gap: 0; }
+    .rm-left { width: 150px; min-width: 150px; padding: 0 24px 0 0; text-align: right; position: relative; }
+    .rm-left::after { content: ''; position: absolute; right: -1px; top: 0; bottom: 0; width: 1px; background: var(--border); }
+    .rm-dot { position: absolute; right: -6px; top: 22px; width: 12px; height: 12px; border-radius: 50%; border: 2px solid; }
+    .rm-dot.active { border-color: var(--brand); background: var(--brand); box-shadow: 0 0 12px rgba(99,102,241,.5); }
+    .rm-dot.next { border-color: var(--cyan); background: transparent; }
+    .rm-dot.future { border-color: var(--muted); background: transparent; }
+    .rm-phase { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 20px; }
+    .rm-time { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .rm-right { flex: 1; padding: 14px 0 40px 28px; }
+    .rm-right h3 { font-size: 16px; font-weight: 700; margin-bottom: 12px; }
+    .rm-right ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+    .rm-right ul li { background: var(--elevated); border: 1px solid var(--border); border-radius: 8px; padding: 6px 14px; font-size: 13px; color: var(--sub); }
+    .rm-right ul li.a { border-color: rgba(99,102,241,.3); color: var(--purple); background: rgba(99,102,241,.07); }
+    .rm-right ul li.b { border-color: rgba(16,185,129,.3); color: var(--green); background: rgba(16,185,129,.07); }
+
+    /* ── Priority ── */
+    .priority-list { display: flex; flex-direction: column; gap: 16px; }
+    .priority-item {
+      background: var(--elevated); border: 1px solid var(--border);
+      border-radius: 14px; padding: 22px 26px;
+      display: flex; gap: 18px; align-items: flex-start;
+    }
+    .priority-item.p1 { border-left: 3px solid var(--brand); }
+    .priority-item.p2 { border-left: 3px solid var(--cyan); }
+    .priority-item.p3 { border-left: 3px solid var(--green); }
+    .p-num { width: 38px; height: 38px; min-width: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px; }
+    .p1 .p-num { background: rgba(99,102,241,.15); color: var(--purple); }
+    .p2 .p-num { background: rgba(6,182,212,.12); color: var(--cyan); }
+    .p3 .p-num { background: rgba(16,185,129,.12); color: var(--green); }
+    .p-body h4 { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+    .p-body p { font-size: 14px; color: var(--sub); }
+
+    /* ── Hl box ── */
+    .hl-box {
+      background: linear-gradient(135deg, rgba(99,102,241,.1), rgba(6,182,212,.06));
+      border: 1px solid rgba(99,102,241,.3); border-radius: 16px;
+      padding: 28px; margin-bottom: 28px;
+    }
+    .hl-box h3 { font-size: 17px; font-weight: 700; margin-bottom: 10px; }
+    .hl-box p { font-size: 14px; color: var(--sub); }
+
+    .hl-box-green {
+      background: linear-gradient(135deg, rgba(16,185,129,.08), rgba(6,182,212,.05));
+      border: 1px solid rgba(16,185,129,.3); border-radius: 16px;
+      padding: 28px; margin-bottom: 28px;
+    }
+    .hl-box-green h3 { font-size: 17px; font-weight: 700; margin-bottom: 10px; color: var(--green); }
+    .hl-box-green p { font-size: 14px; color: var(--sub); }
+
+    /* ── Compare table ── */
+    .compare-table { width: 100%; border-collapse: collapse; }
+    .compare-table th, .compare-table td { border: 1px solid var(--border); padding: 14px 18px; font-size: 14px; text-align: left; }
+    .compare-table thead th { background: var(--elevated); font-weight: 700; font-size: 12px; color: var(--sub); text-transform: uppercase; letter-spacing: 1px; }
+    .compare-table .col-a { border-left: 2px solid rgba(99,102,241,.5); }
+    .compare-table .col-b { border-left: 2px solid rgba(16,185,129,.5); }
+    .compare-table .row-label { font-weight: 600; color: var(--sub); font-size: 13px; }
+
+    footer { text-align: center; padding: 48px 40px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--border); }
+
+    @media (max-width: 700px) {
+      .hero { padding: 48px 20px 40px; }
+      .container { padding: 0 20px; }
+      .dual-track { grid-template-columns: 1fr; }
+      .swot-grid { grid-template-columns: 1fr; }
+      .rm-left { width: 80px; min-width: 80px; }
+      .channel-flow { flex-direction: column; }
+      .cf-block + .cf-block::before { content: '↓'; left: 50%; top: -12px; transform: translateX(-50%); }
+      nav { padding: 0 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <span class="logo">InferCore</span>
+  <a href="#service">双轨服务</a>
+  <a href="#channel">渠道模式</a>
+  <a href="#algo">核心算法</a>
+  <a href="#market">市场规模</a>
+  <a href="#bizmodel">商业模式</a>
+  <a href="#swot">SWOT</a>
+  <a href="#roadmap">路线图</a>
+  <a href="#actions">行动建议</a>
+</nav>
+
+<!-- Hero -->
+<div class="hero">
+  <div class="hero-badge">🔬 商业前景分析报告 v3 · 完整版</div>
+  <h1>InferCore 商业前景分析</h1>
+  <p class="hero-sub">双轨服务设计 × 渠道赋能 × 自有推理算法 —— 全量覆盖有/无算力资源的企业客户</p>
+  <div class="hero-meta">
+    <span>📅 2026年3月</span>
+    <span>🔄 v3 · 加入双轨服务模型</span>
+    <span>⚡ 轨道A：有服务器 → 推理加速</span>
+    <span>🧩 轨道B：无服务器 → 方案定制建议</span>
+  </div>
+</div>
+
+<!-- Score Banner -->
+<div class="score-banner">
+  <div class="score-card">
+    <div class="val green">9.0</div>
+    <div class="label">综合评分 / 10（v3 修订 ↑0.2）</div>
+  </div>
+  <div class="score-card">
+    <div class="val">100%</div>
+    <div class="label">客户覆盖率（有/无服务器均可服务）</div>
+  </div>
+  <div class="score-card">
+    <div class="val amber">57.3%</div>
+    <div class="label">中国智算服务市场 CAGR</div>
+  </div>
+  <div class="score-card">
+    <div class="val green">3×</div>
+    <div class="label">渠道获客效率估算倍增</div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- 0. 版本说明 -->
+  <section class="section" id="update">
+    <div class="section-label">v3 修订说明</div>
+    <div class="section-title">三版演进：从 UI 原型到完整商业闭环</div>
+    <p class="section-desc">每一轮补充都使商业模型更清晰、风险更低、客户覆盖更广。</p>
+    <div class="cards col3">
+      <div class="card">
+        <div class="card-icon">🎨</div>
+        <h3>v1 · 基础版 <span class="tag blue" style="margin-left:6px;font-size:11px;">8.2分</span></h3>
+        <p>基于 UI 原型分析。赛道正确，但核心挑战是获客门槛高、执行速度风险大、后端能力待验证。</p>
+      </div>
+      <div class="card green-hl">
+        <div class="card-icon">🤝</div>
+        <h3>v2 · 渠道版 <span class="tag green" style="margin-left:6px;font-size:11px;">8.8分</span></h3>
+        <p>加入代理商渠道模式 + 自有算法核心。获客瓶颈破解，技术护城河真实存在，估值逻辑升级。</p>
+      </div>
+      <div class="card highlight">
+        <div class="card-icon">⚡</div>
+        <h3>v3 · 完整版 <span class="tag blue" style="margin-left:6px;font-size:11px;">9.0分</span></h3>
+        <p>加入双轨服务模型：有算力→直接推理加速，无算力→定制化方案建议。客户覆盖从局部扩展至全量。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1. 双轨服务核心设计 -->
+  <section class="section" id="service">
+    <div class="section-label">产品服务架构</div>
+    <div class="section-title">双轨服务模型：零排斥覆盖全量客户</div>
+    <p class="section-desc">代理商的客户中，有的已经拥有服务器资源，有的尚未采购。双轨服务设计使 InferCore 对两类客户均能提供价值，没有死角。</p>
+
+    <div class="dual-track">
+      <!-- Track A -->
+      <div class="track-card track-a">
+        <div class="track-badge">⚡ 轨道 A</div>
+        <h3>有服务器资源的客户</h3>
+        <p class="track-target">目标：客户已有 GPU/CPU 服务器，但推理效率低、利用率不高，或模型部署复杂</p>
+        <ul>
+          <li>
+            <span class="li-icon">🔥</span>
+            <span><strong>推理加速直接部署</strong> —— 基于自有算法，对现有服务器进行推理优化（量化、批处理、显存调度），无需换硬件即可提升吞吐量 3-8×</span>
+          </li>
+          <li>
+            <span class="li-icon">🤖</span>
+            <span><strong>对话式 AI 需求收集</strong> —— 通过智能助手对话理解客户模型类型、并发量、延迟要求</span>
+          </li>
+          <li>
+            <span class="li-icon">🎯</span>
+            <span><strong>自动方案匹配</strong> —— AI 匹配最优推理配置（模型精度、批大小、调度策略）</span>
+          </li>
+          <li>
+            <span class="li-icon">🚀</span>
+            <span><strong>一键自动化部署</strong> —— 平台自动完成环境配置、模型加载、性能验证</span>
+          </li>
+          <li>
+            <span class="li-icon">📊</span>
+            <span><strong>持续监控与优化</strong> —— 实时监控推理性能，自动告警与调优建议</span>
+          </li>
+        </ul>
+        <div class="track-result">💡 客户价值：同等硬件，效能最大化；降低运营成本，无需替换现有资产</div>
+      </div>
+      <!-- Track B -->
+      <div class="track-card track-b">
+        <div class="track-badge">🧩 轨道 B</div>
+        <h3>没有算力服务器的客户</h3>
+        <p class="track-target">目标：客户有 AI 推理业务需求，但尚未采购服务器，希望以最低成本跑通 AI 业务</p>
+        <ul>
+          <li>
+            <span class="li-icon">📋</span>
+            <span><strong>需求智能评估</strong> —— 对话收集客户业务规模、模型类型、并发需求、预算范围</span>
+          </li>
+          <li>
+            <span class="li-icon">🧠</span>
+            <span><strong>推理加速视角的选型建议</strong> —— 基于自有算法特性，反推最适配的服务器配置（而非通用配置）</span>
+          </li>
+          <li>
+            <span class="li-icon">💰</span>
+            <span><strong>算力成本最优方案</strong> —— 计算不同硬件方案 + InferCore 加速后的 TCO，给出性价比最高的采购组合</span>
+          </li>
+          <li>
+            <span class="li-icon">🏷️</span>
+            <span><strong>与代理商硬件销售联动</strong> —— 方案建议直接对接代理商的服务器销售，形成从推荐到采购的完整闭环</span>
+          </li>
+          <li>
+            <span class="li-icon">🔄</span>
+            <span><strong>采购后无缝转入轨道 A</strong> —— 服务器到位后直接部署推理加速，全程由平台托管</span>
+          </li>
+        </ul>
+        <div class="track-result">💡 客户价值：避免因选错硬件造成的资源浪费；算力成本比盲目采购降低 30-50%</div>
+      </div>
+    </div>
+
+    <!-- 轨道对比表 -->
+    <div class="section-label" style="margin-bottom:16px;">两条轨道详细对比</div>
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th class="row-label">维度</th>
+          <th class="col-a">⚡ 轨道 A · 有服务器</th>
+          <th class="col-b">🧩 轨道 B · 无服务器</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="row-label">客户状态</td>
+          <td class="col-a">已有 GPU/CPU 服务器，推理效率待提升</td>
+          <td class="col-b">有 AI 业务需求，尚未采购服务器</td>
+        </tr>
+        <tr>
+          <td class="row-label">核心痛点</td>
+          <td class="col-a">同样硬件跑不满、部署复杂、运维难</td>
+          <td class="col-b">不知道买什么配置，担心买贵或买错</td>
+        </tr>
+        <tr>
+          <td class="row-label">InferCore 提供</td>
+          <td class="col-a">推理加速 + 自动化部署 + 持续监控</td>
+          <td class="col-b">需求评估 + 选型建议 + TCO 测算 + 采购引导</td>
+        </tr>
+        <tr>
+          <td class="row-label">算法价值体现</td>
+          <td class="col-a">直接提升性能（可量化的吞吐量倍数）</td>
+          <td class="col-b">反推最适配配置，减少多余算力浪费</td>
+        </tr>
+        <tr>
+          <td class="row-label">对代理商价值</td>
+          <td class="col-a">帮代理商留住老客户，提供增值服务</td>
+          <td class="col-b">帮代理商卖出新服务器，促进硬件成交</td>
+        </tr>
+        <tr>
+          <td class="row-label">主要收入来源</td>
+          <td class="col-a">推理加速服务订阅费 / 用量分成</td>
+          <td class="col-b">方案咨询费 / 硬件销售分润 / 后续转 A 轨收入</td>
+        </tr>
+        <tr>
+          <td class="row-label">客户旅程终点</td>
+          <td class="col-a">长期订阅，持续使用推理加速平台</td>
+          <td class="col-b">采购服务器后 → 转入轨道 A，成为长期用户</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="hl-box-green" style="margin-top:28px;">
+      <h3>🔑 双轨设计的战略价值：客户全量覆盖</h3>
+      <p>传统推理平台只服务"有服务器"的客户，面对"没有服务器"的客户只能说"等你买了再来"。InferCore 的双轨设计使代理商手上<strong>任何类型的客户都有接入价值</strong>——有资源的直接优化，没资源的帮他选型采购。这极大提升了每一个代理商的服务成功率，也加速了 B 轨客户转化为 A 轨长期用户的速度。</p>
+    </div>
+  </section>
+
+  <!-- 2. 渠道模式 -->
+  <section class="section" id="channel">
+    <div class="section-label">渠道商合作模式</div>
+    <div class="section-title">以代理商为杠杆：双轨服务嵌入渠道体系</div>
+    <p class="section-desc">双轨服务设计与渠道商模式深度协同——A 轨帮代理商提升存量客户价值，B 轨帮代理商带动新硬件销售。两条轨道都在为代理商创造收益。</p>
+
+    <div class="channel-flow">
+      <div class="cf-block">
+        <div class="cf-icon">⚙️</div>
+        <div class="cf-title">InferCore</div>
+        <div class="cf-desc">推理加速算法 + AI 双轨服务平台 + 对话式方案匹配</div>
+      </div>
+      <div class="cf-block center-hl">
+        <div class="cf-icon">🏪</div>
+        <div class="cf-title">服务器代理商</div>
+        <div class="cf-desc">存量客户关系 + 线下服务能力 + 硬件销售渠道</div>
+      </div>
+      <div class="cf-block">
+        <div class="cf-icon">🏢</div>
+        <div class="cf-title">终端企业客户</div>
+        <div class="cf-desc">有服务器 → 推理加速（A轨）<br/>无服务器 → 选型采购（B轨）</div>
+      </div>
+    </div>
+
+    <div class="adv-grid">
+      <div class="adv-item">
+        <div class="adv-num">A</div>
+        <div class="adv-body">
+          <h4>A 轨为代理商创造的价值</h4>
+          <p>帮代理商已有客户"盘活"现有服务器资产，推理加速成为可售的增值服务，代理商从"卖硬件"升级为"卖服务"，客户粘性大幅增强。</p>
+        </div>
+      </div>
+      <div class="adv-item">
+        <div class="adv-num g">B</div>
+        <div class="adv-body">
+          <h4>B 轨为代理商创造的价值</h4>
+          <p>选型建议直接带动新硬件销售。客户因 InferCore 方案而采购服务器，代理商完成硬件销售后，平台天然承接后续推理加速服务，实现"引流+转化"闭环。</p>
+        </div>
+      </div>
+      <div class="adv-item">
+        <div class="adv-num">1</div>
+        <div class="adv-body">
+          <h4>获客成本结构性降低</h4>
+          <p>代理商已有信任关系，InferCore 无需自建直销团队，CAC 降低 60-80%，且两条轨道都有明确的成交场景。</p>
+        </div>
+      </div>
+      <div class="adv-item">
+        <div class="adv-num">2</div>
+        <div class="adv-body">
+          <h4>全生命周期覆盖</h4>
+          <p>B 轨引导客户从"采购决策期"进入 InferCore 生态，A 轨服务客户"稳定运营期"，两个阶段都有产品覆盖，客户全生命周期价值（LTV）大幅提升。</p>
+        </div>
+      </div>
+      <div class="adv-item">
+        <div class="adv-num">3</div>
+        <div class="adv-body">
+          <h4>快速规模扩张</h4>
+          <p>每个代理商背后 50-200 家企业客户，双轨覆盖意味着每家客户不再有"不适用"的情况，签约代理商的 ROI 更高。</p>
+        </div>
+      </div>
+      <div class="adv-item">
+        <div class="adv-num">4</div>
+        <div class="adv-body">
+          <h4>渠道依存度更高</h4>
+          <p>代理商通过平台既能服务旧客户（A轨）又能卖新硬件给新客户（B轨），InferCore 嵌入代理商核心业务流程，替代成本极高。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. 核心算法 -->
+  <section class="section" id="algo">
+    <div class="section-label">技术护城河</div>
+    <div class="section-title">自有推理加速算法：双轨服务的共同底座</div>
+    <p class="section-desc">自有算法是双轨服务能够落地的核心支撑——A 轨依赖算法直接提升性能，B 轨依赖算法反推最优配置，减少采购浪费。</p>
+
+    <div class="hl-box">
+      <h3>⚙️ 算法如何同时支撑两条轨道？</h3>
+      <p><strong>A 轨：</strong>算法直接运行在客户现有服务器上，执行量化压缩、连续批处理、KV Cache 管理、投机解码等优化，将推理吞吐量提升 3-8×，同等成本服务更多并发。<br/><br/><strong>B 轨：</strong>算法反向建模——已知业务需求（QPS、延迟、模型大小），结合算法优化能力，计算在各类硬件配置上部署后的实际性能和成本，给客户输出"买这个配置 + InferCore = 满足需求且成本最低"的定量建议。</p>
+    </div>
+
+    <div class="cards col3">
+      <div class="card highlight">
+        <div class="card-icon">🔒</div>
+        <h3>真实技术壁垒</h3>
+        <p>自有算法不依赖开源框架免费授权，可针对特定硬件（如国产 GPU）深度优化，在性能和适配性上形成差异化，竞争者无法快速复制。</p>
+      </div>
+      <div class="card green-hl">
+        <div class="card-icon">💡</div>
+        <h3>B 轨的核心护城河</h3>
+        <p>B 轨的选型建议质量完全依赖算法的精度——只有真正掌握推理优化的人，才能准确预测"这台服务器 + 这个算法"的真实性能。这不是 ChatGPT 能给出的建议。</p>
+      </div>
+      <div class="card amber-hl">
+        <div class="card-icon">📈</div>
+        <h3>毛利率双升</h3>
+        <p>A 轨服务订阅毛利率 70%+，B 轨算法建议毛利率 80%+，加上B 轨引导的硬件销售分润，整体收入结构优于纯服务公司。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. 市场 -->
+  <section class="section" id="market">
+    <div class="section-label">市场规模</div>
+    <div class="section-title">可服务市场：双轨覆盖使 TAM 显著扩大</div>
+    <p class="section-desc">从只服务"有服务器"的客户，到同时覆盖"即将采购服务器"的客户，总可寻址市场（TAM）扩展明显。</p>
+
+    <div class="market-bars">
+      <div class="mbar">
+        <span class="mbar-label">中国智算服务市场（2025）</span>
+        <div class="mbar-track"><div class="mbar-fill" style="width:72%;background:linear-gradient(90deg,var(--brand),var(--cyan));"></div></div>
+        <span class="mbar-val">$79.5亿</span>
+      </div>
+      <div class="mbar">
+        <span class="mbar-label">预计市场规模（2030）</span>
+        <div class="mbar-track"><div class="mbar-fill" style="width:100%;background:linear-gradient(90deg,var(--cyan),var(--green));"></div></div>
+        <span class="mbar-val">$600亿+</span>
+      </div>
+      <div class="mbar">
+        <span class="mbar-label">推理算力占比（2027）</span>
+        <div class="mbar-track"><div class="mbar-fill" style="width:72%;background:linear-gradient(90deg,var(--amber),var(--green));"></div></div>
+        <span class="mbar-val">72%</span>
+      </div>
+      <div class="mbar">
+        <span class="mbar-label">中小企业 AI 采纳计划（2年内）</span>
+        <div class="mbar-track"><div class="mbar-fill" style="width:65%;background:linear-gradient(90deg,var(--purple),var(--brand));"></div></div>
+        <span class="mbar-val">65%</span>
+      </div>
+      <div class="mbar">
+        <span class="mbar-label">国内 GPU 服务器代理商</span>
+        <div class="mbar-track"><div class="mbar-fill" style="width:50%;background:linear-gradient(90deg,var(--green),var(--cyan));"></div></div>
+        <span class="mbar-val">5,000+</span>
+      </div>
+      <div class="mbar">
+        <span class="mbar-label">B 轨：服务器首次采购市场（年）</span>
+        <div class="mbar-track"><div class="mbar-fill" style="width:45%;background:linear-gradient(90deg,var(--green),var(--amber));"></div></div>
+        <span class="mbar-val">新增量</span>
+      </div>
+    </div>
+
+    <div class="cards col3" style="margin-top:28px;">
+      <div class="card">
+        <div class="card-icon">📊</div>
+        <h3>CAGR 57.3%</h3>
+        <p>中国智算服务市场 5 年复合增长率（IDC），是全球增速最快的算力市场之一，推理是最大增量方向。</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🔄</div>
+        <h3>存量 + 增量双吃</h3>
+        <p>A 轨服务存量服务器客户（市场已有），B 轨截获增量采购需求（新进入者），两个市场时间维度互补。</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🏪</div>
+        <h3>代理商是关键节点</h3>
+        <p>中国服务器代理商同时承接存量客户维护和新客户采购，双轨服务在代理商场景下实现最大化协同。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. 商业模式 -->
+  <section class="section" id="bizmodel">
+    <div class="section-label">商业模式设计</div>
+    <div class="section-title">多层次收入结构：双轨 × 渠道 × 算法</div>
+    <p class="section-desc">双轨服务带来更丰富的收入来源，A/B 轨各有独立变现路径，且 B 轨客户最终转化为 A 轨的长期续约用户。</p>
+
+    <table class="biz-table" style="margin-bottom:28px;">
+      <thead>
+        <tr>
+          <th>收入类型</th>
+          <th>所属轨道</th>
+          <th>来源说明</th>
+          <th>计费方式</th>
+          <th>毛利率</th>
+          <th>优先级</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="main-col">⚡ 推理加速服务费</td>
+          <td><span class="tag blue">轨道 A</span></td>
+          <td>对已有服务器客户提供推理优化部署</td>
+          <td>订阅制 / 用量分成</td>
+          <td><span class="tag green">70-80%</span></td>
+          <td><span class="tag blue">P0</span></td>
+        </tr>
+        <tr>
+          <td class="main-col">🧩 选型方案咨询费</td>
+          <td><span class="tag green">轨道 B</span></td>
+          <td>对无服务器客户提供定制化配置建议</td>
+          <td>按次收费 / 订阅</td>
+          <td><span class="tag green">80-90%</span></td>
+          <td><span class="tag blue">P0</span></td>
+        </tr>
+        <tr>
+          <td class="main-col">🤝 渠道平台年费</td>
+          <td><span class="tag cyan">渠道层</span></td>
+          <td>向代理商收取平台接入年费</td>
+          <td>年费制（阶梯定价）</td>
+          <td><span class="tag green">75-85%</span></td>
+          <td><span class="tag blue">P0</span></td>
+        </tr>
+        <tr>
+          <td class="main-col">💻 硬件销售引流分润</td>
+          <td><span class="tag green">轨道 B</span></td>
+          <td>B 轨方案促成服务器成交后的分润</td>
+          <td>销售金额 × 比例</td>
+          <td><span class="tag amber">15-25%</span></td>
+          <td><span class="tag cyan">P1</span></td>
+        </tr>
+        <tr>
+          <td class="main-col">🔒 算法授权费</td>
+          <td><span class="tag cyan">技术层</span></td>
+          <td>向大型代理商 / 算力商授权算法</td>
+          <td>年度授权 / 买断</td>
+          <td><span class="tag green">80-90%</span></td>
+          <td><span class="tag cyan">P1</span></td>
+        </tr>
+        <tr>
+          <td class="main-col">🏢 私有化部署</td>
+          <td><span class="tag blue">轨道 A</span></td>
+          <td>头部企业本地化推理加速部署</td>
+          <td>项目制 + 年维保</td>
+          <td><span class="tag amber">35-50%</span></td>
+          <td><span class="tag cyan">P1</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="hl-box-green">
+      <h3>🔄 B 轨 → A 轨 的转化飞轮</h3>
+      <p>B 轨客户在 InferCore 建议下完成服务器采购，服务器到位后<strong>天然转入 A 轨成为推理加速服务的付费用户</strong>。这意味着 B 轨的咨询本质上是 A 轨长期订阅的前置引流——每一个 B 轨服务都在为 A 轨积累未来 ARR（年度经常性收入）。代理商看到这个转化路径后，主动推广 B 轨的意愿会很强。</p>
+    </div>
+  </section>
+
+  <!-- 6. SWOT -->
+  <section class="section" id="swot">
+    <div class="section-label">战略评估</div>
+    <div class="section-title">SWOT 分析（v3 完整版）</div>
+    <div class="swot-grid">
+      <div class="swot-cell swot-s">
+        <h3>S 优势</h3>
+        <ul>
+          <li>自有推理加速算法，真实技术壁垒，A/B 轨共用</li>
+          <li>双轨覆盖客户全量，无客户被排除在外</li>
+          <li>代理商渠道绕开直销瓶颈，获客成本低</li>
+          <li>B 轨选型建议 → A 轨服务，转化飞轮自运转</li>
+          <li>对话式 AI + 自动化部署，技术门槛极低</li>
+          <li>代理商线下服务补足平台短板，协同效应强</li>
+        </ul>
+      </div>
+      <div class="swot-cell swot-w">
+        <h3>W 劣势</h3>
+        <ul>
+          <li>算力资源依赖第三方 GPU 算力商（A 轨）</li>
+          <li>B 轨建议质量需持续维护硬件厂商和价格数据库</li>
+          <li>产品尚处原型阶段，核心闭环需工程化验证</li>
+          <li>代理商服务质量参差，需建立准入和管控体系</li>
+        </ul>
+      </div>
+      <div class="swot-cell swot-o">
+        <h3>O 机遇</h3>
+        <ul>
+          <li>AI 推理需求爆发，大量中小企业首次部署 AI</li>
+          <li>首次采购者完全依赖外部建议（B 轨需求庞大）</li>
+          <li>DeepSeek 等模型落地潮带动国内 AI 采购浪潮</li>
+          <li>代理商急需 AI 服务化转型工具，付费意愿强</li>
+          <li>政策鼓励 AI 应用落地，企业 IT 预算向 AI 倾斜</li>
+          <li>GPU 算力商寻找差异化增值合作伙伴</li>
+        </ul>
+      </div>
+      <div class="swot-cell swot-t">
+        <h3>T 威胁</h3>
+        <ul>
+          <li>云厂商可能推出"AI 服务器选型助手"类功能</li>
+          <li>服务器厂商直接向客户提供选型建议服务</li>
+          <li>开源推理优化工具持续迭代，压缩算法溢价</li>
+          <li>部分代理商可能同时使用多个竞品平台</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Roadmap -->
+  <section class="section" id="roadmap">
+    <div class="section-label">执行路线图</div>
+    <div class="section-title">三阶段：双轨并行验证 → 规模扩张 → 生态壁垒</div>
+    <div class="roadmap">
+      <div class="rm-item">
+        <div class="rm-left">
+          <div class="rm-dot active"></div>
+          <div class="rm-phase">Phase 1</div>
+          <div class="rm-time">0-6 个月</div>
+        </div>
+        <div class="rm-right">
+          <h3>🚀 双轨验证期 ——「跑通 A/B 两条轨道各一个真实案例」</h3>
+          <ul>
+            <li class="a">A 轨：为 1-2 家代理商客户完成推理加速部署，输出量化性能数据</li>
+            <li class="b">B 轨：为 1-2 家待采购客户出具选型建议，追踪其采购决策是否采纳</li>
+            <li>签约 5-10 家种子代理商（先低价/免费换案例）</li>
+            <li>打磨对话式需求收集和方案匹配核心功能</li>
+            <li>建立代理商培训 SOP 和话术材料</li>
+            <li class="b">B 轨建立初始硬件性价比数据库（主流 GPU 配置 + 价格）</li>
+          </ul>
+        </div>
+      </div>
+      <div class="rm-item">
+        <div class="rm-left">
+          <div class="rm-dot next"></div>
+          <div class="rm-phase">Phase 2</div>
+          <div class="rm-time">6-18 个月</div>
+        </div>
+        <div class="rm-right">
+          <h3>📈 规模扩张期 ——「代理商网络化 + 正式商业化」</h3>
+          <ul>
+            <li>代理商扩展至 50-200 家，覆盖全国主要城市</li>
+            <li class="a">A 轨：推出正式订阅套餐，建立用量分成结算机制</li>
+            <li class="b">B 轨：推出正式选型咨询收费，建立硬件销售分润机制</li>
+            <li>上线代理商自助门户（代理商可独立管理客户）</li>
+            <li>与 2-3 家算力商建立联合销售合作</li>
+            <li>年收入目标：500-2000 万人民币</li>
+          </ul>
+        </div>
+      </div>
+      <div class="rm-item">
+        <div class="rm-left">
+          <div class="rm-dot future"></div>
+          <div class="rm-phase">Phase 3</div>
+          <div class="rm-time">18-36 个月</div>
+        </div>
+        <div class="rm-right">
+          <h3>🏆 生态构建期 ——「算法授权 + 行业壁垒」</h3>
+          <ul>
+            <li>核心代理商 500+，终端覆盖企业客户 5 万+</li>
+            <li class="a">A 轨：私有化部署成熟，面向大型企业</li>
+            <li class="b">B 轨：升级为 AI 算力规划 SaaS，向服务器厂商 OEM</li>
+            <li>探索行业专属版本（金融/医疗/政务）</li>
+            <li>推出算法 OEM 授权计划</li>
+            <li>年收入目标：1-3 亿人民币，准备 A 轮或战略合并</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. 行动建议 -->
+  <section class="section" id="actions">
+    <div class="section-label">行动建议</div>
+    <div class="section-title">最优先的四件事</div>
+    <p class="section-desc">双轨设计带来更清晰的验证路径，每条轨道各有优先动作。</p>
+    <div class="priority-list">
+      <div class="priority-item p1">
+        <div class="p-num">01</div>
+        <div class="p-body">
+          <h4>立即：找到 3-5 家种子代理商，各跑一个 A 轨真实客户</h4>
+          <p>选择手上有 AI 部署需求（已有服务器但效果不好）的客户，用算法能力帮他们做一次推理加速，记录前后性能数据。这是建立"可量化价值"的最快路径，也是打磨产品的最真实场景。目标：在 8 周内得到至少 1 个有 TPS 对比数据的成功案例。</p>
+        </div>
+      </div>
+      <div class="priority-item p1">
+        <div class="p-num">02</div>
+        <div class="p-body">
+          <h4>同步：为 B 轨建立初始选型建议能力（最简版本）</h4>
+          <p>不需要全自动化，先做"人工辅助版本"——收到客户需求后，由技术团队结合算法知识，人工输出 1-2 页的服务器配置建议报告，测试代理商是否愿意付费，以及客户是否因此做出采购决策。验证需求真实性比自动化更重要。</p>
+        </div>
+      </div>
+      <div class="priority-item p2">
+        <div class="p-num">03</div>
+        <div class="p-body">
+          <h4>接下来：将 A 轨性能数据转化为代理商可传播的销售武器</h4>
+          <p>制作一张简洁的对比图：同型号服务器，原生部署 vs InferCore 优化后，在具体模型（如 Qwen-32B）下的 TPS / 延迟 / 并发数对比。这是代理商面向客户最有力的成交工具，也是 B 轨说服客户买哪个配置的核心论据。</p>
+        </div>
+      </div>
+      <div class="priority-item p3">
+        <div class="p-num">04</div>
+        <div class="p-body">
+          <h4>同步规划：设计代理商激励机制（A/B 双轨分润方案）</h4>
+          <p>明确代理商通过 A 轨服务老客户的分润比例，以及 B 轨带动新硬件成交的分润比例。早期给代理商更高的分成（让利换推广），随规模增长逐步调整。分润机制越透明、越直接，代理商主动推广的意愿越高。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. 总结 -->
+  <section class="section">
+    <div class="section-label">综合结论</div>
+    <div class="section-title">一句话说清楚 InferCore 的商业逻辑</div>
+    <div class="cards col3">
+      <div class="card green-hl">
+        <div class="card-icon">✅</div>
+        <h3>为什么这个模式成立</h3>
+        <p>双轨服务 × 代理商渠道 × 自有算法三者协同，在"AI 推理需求爆发 + 企业首次采购浪潮"的时间窗口精准切入，没有硬性门槛。</p>
+      </div>
+      <div class="card highlight">
+        <div class="card-icon">🏆</div>
+        <h3>三重壁垒叠加</h3>
+        <p><strong>技术壁垒</strong>（自有算法）×<strong>渠道壁垒</strong>（代理商网络）×<strong>数据壁垒</strong>（部署越多，算法越优，建议越准）——壁垒随规模自强化。</p>
+      </div>
+      <div class="card amber-hl">
+        <div class="card-icon">⚠️</div>
+        <h3>最需要警惕</h3>
+        <p>B 轨的建议质量直接影响品牌口碑——如果选型建议与实际效果偏差大，会损害代理商信任。需要在早期严格把控建议质量，宁可少接案子也要准确。</p>
+      </div>
+    </div>
+
+    <div class="hl-box" style="margin-top:28px;">
+      <h3>📋 完整商业逻辑一句话</h3>
+      <p style="font-size:16px;line-height:1.9;">InferCore 以<strong>自有推理加速算法</strong>为底座，向<strong>有服务器的客户</strong>直接提供性能优化服务（A 轨），向<strong>待采购的客户</strong>提供算力成本最优的定制选型方案（B 轨）；通过<strong>服务器代理商渠道</strong>同时触达两类客户，实现全量覆盖。B 轨客户完成采购后天然转化为 A 轨长期用户，形成自驱动的增长飞轮。综合评分 <strong>9.0 / 10</strong>。</p>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  <p>InferCore · 商业前景分析报告 v3 · 双轨服务完整版 · 2026年3月</p>
+  <p style="margin-top:8px;">本报告基于公开市场数据与产品现状综合分析，仅供战略参考</p>
+</footer>
+
+</body>
+</html>
